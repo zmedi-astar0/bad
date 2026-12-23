@@ -7,6 +7,24 @@ jobs:
     environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare GitHub Pages artifact
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p _site
+          cp -R public/. _site/
+          cp index.html _site/index.html
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+
+          const config = {
+            isPages: true,
+            supabaseUrl: process.env.SUPABASE_URL || '',
+            supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+          };
+          writeFileSync('_site/js/config.js', `export const config = ${JSON.stringify(config)};\n`);
+          NODE
       - uses: actions/upload-pages-artifact@v3
-        with: { path: public }
+        with: { path: _site }
       - uses: actions/deploy-pages@v4

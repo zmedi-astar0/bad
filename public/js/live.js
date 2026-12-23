@@ -33,6 +33,10 @@ async function getMic() {
   try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); return true; } catch { end(true, 'تعذّر تشغيل الميكروفون. اسمح للمتصفح باستخدامه'); return false; }
 }
 async function act(a) {
+  if (typeof S.socket?.emit !== 'function') {
+    toast('المكالمات الصوتية تحتاج إلى خدمة إشارات خلفية غير متاحة هنا');
+    return;
+  }
   if (a === 'start' && state === 'idle') {
     state = 'ringing'; caller = true; if (!(await getMic())) return;
     screen('جارٍ الاتصال…', [['end', 'إلغاء']]);

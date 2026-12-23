@@ -7,6 +7,7 @@ import { initThemeFromStorage, applyTheme, applyPerf } from './theme.js';
 import { setLang } from './i18n.js';
 import { connectSocket } from './socket.js';
 import { toast } from './lib/dom.js';
+import { config } from './config.js';
 
 initThemeFromStorage();
 
@@ -22,6 +23,14 @@ export function setBootstrap(b) {
 }
 
 async function boot() {
+  if (config.isPages && (!config.supabaseUrl || !config.supabaseAnonKey)) {
+    document.getElementById('app').innerHTML = `
+      <div class="card" style="max-width:620px;margin:40px auto;text-align:center">
+        <h1 class="h2">إعدادات الاستضافة غير مكتملة</h1>
+        <p class="muted" style="margin-top:12px">أضف متغيري المستودع SUPABASE_URL وSUPABASE_ANON_KEY في إعدادات GitHub Actions، ثم أعد تشغيل النشر.</p>
+      </div>`;
+    return;
+  }
   try { S.config = await api.get('/api/config'); } catch { /* يعاد المحاولة عند أول طلب */ }
   try { document.body.insertAdjacentHTML('afterbegin', await (await fetch('assets/icons.svg')).text()); } catch { /* الأيقونات اختيارية */ }
   try { setBootstrap(await api.get('/api/auth/me')); connectSocket(); } catch { S.user = null; }

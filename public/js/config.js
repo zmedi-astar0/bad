@@ -1,2 +1,2 @@
-// القيم العامة فقط (Project URL و anon key). لا تضع service_role هنا أبداً. اتركها فارغة لوضع خادم Express.
-export const config = { supabaseUrl: '', supabaseAnonKey: '' };
+// Project URL و anon key قيمتان عامتان. لا تضع service_role هنا أبدًا.
+export const config = { isPages: false, supabaseUrl: '', supabaseAnonKey: '' };
