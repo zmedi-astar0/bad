@@ -29,6 +29,9 @@ jobs:
           };
           writeFileSync('_site/js/config.js', `export const config = ${JSON.stringify(config)};\n`);
           NODE
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Supabase repository variables are missing; the landing page is available, but Supabase-backed actions are disabled."
+          fi
           npm run check:pages -- --root _site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
