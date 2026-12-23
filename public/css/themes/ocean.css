@@ -1,0 +1,12 @@
+/* ثيم ocean — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="ocean"] {
+  color-scheme: dark;
+  --bg1:#031625; --bg2:#06304a; --bg3:#09506b;
+  --orb1:#19e0ff; --orb2:#2f7bff; --orb3:#19ffb5;
+  --accent:#21d4ff; --accent2:#3b82ff; --accent-ink:#00121f;
+  --text:#e9fbff; --text-dim:#9cc9d8;
+  --glass:rgba(220,250,255,.09); --glass-strong:rgba(220,250,255,0.17);
+  --border:rgba(200,245,255,.18);
+  --shadow:rgba(0,10,20,.55);
+  --solid:#06304a; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

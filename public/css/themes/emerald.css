@@ -1,0 +1,12 @@
+/* ثيم emerald — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="emerald"] {
+  color-scheme: dark;
+  --bg1:#04170f; --bg2:#0a2e20; --bg3:#10452f;
+  --orb1:#2cff9a; --orb2:#d6ff5c; --orb3:#19c9a0;
+  --accent:#2fe69a; --accent2:#b7f24a; --accent-ink:#02170d;
+  --text:#eafff4; --text-dim:#9fd2b9;
+  --glass:rgba(230,255,242,.09); --glass-strong:rgba(230,255,242,0.17);
+  --border:rgba(210,255,232,.18);
+  --shadow:rgba(0,15,8,.55);
+  --solid:#0a2e20; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

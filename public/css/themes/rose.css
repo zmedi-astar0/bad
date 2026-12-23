@@ -1,0 +1,12 @@
+/* ثيم rose — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="rose"] {
+  color-scheme: dark;
+  --bg1:#2a0a1a; --bg2:#4a1130; --bg3:#6a1a3c;
+  --orb1:#ff6b8f; --orb2:#ffb27a; --orb3:#d94ccf;
+  --accent:#ff6b8f; --accent2:#ffb27a; --accent-ink:#fff;
+  --text:#fff2f6; --text-dim:#e0aebd;
+  --glass:rgba(255,235,240,.10); --glass-strong:rgba(255,235,240,0.18);
+  --border:rgba(255,220,230,.20);
+  --shadow:rgba(30,0,10,.55);
+  --solid:#4a1130; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

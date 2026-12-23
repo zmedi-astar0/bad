@@ -1,0 +1,20 @@
+// سجل واجهات الألعاب: لإضافة لعبة جديدة أضف سطرًا هنا ووحدة في هذا المجلد (انظر README)
+export const GAME_UI = {
+  collabDraw: () => import('./drawing.js').then((m) => m.collabDraw),
+  drawGuess: () => import('./drawing.js').then((m) => m.drawGuess),
+  drawChallenge: () => import('./drawing.js').then((m) => m.drawChallenge),
+  quiz: () => import('./questions.js').then((m) => m.quiz),
+  trueFalse: () => import('./questions.js').then((m) => m.trueFalse),
+  whoKnows: () => import('./questions.js').then((m) => m.whoKnows),
+  completeSentence: () => import('./questions.js').then((m) => m.completeSentence),
+  guessWord: () => import('./guessWord.js').then((m) => m.default),
+  memory: () => import('./memory.js').then((m) => m.default),
+  rps: () => import('./challenge.js').then((m) => m.rps),
+  tictactoe: () => import('./challenge.js').then((m) => m.tictactoe),
+  numberChallenge: () => import('./challenge.js').then((m) => m.numberChallenge),
+  typing: () => import('./typing.js').then((m) => m.default),
+  snake: () => import('./snake.js').then((m) => m.default),
+  hockey: () => import('./hockey.js').then((m) => m.default),
+  carRace: () => import('./race.js').then((m) => m.carRace),
+  obstacleRace: () => import('./race.js').then((m) => m.obstacleRace),
+};

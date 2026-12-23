@@ -1,0 +1,13 @@
+{
+  "name": "LOVE SPACE",
+  "short_name": "LOVE SPACE",
+  "description": "مساحة خاصة لشخصين: شات وألعاب ورسائل وهدايا",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0a22",
+  "theme_color": "#0c0a22",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

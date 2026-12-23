@@ -1,0 +1,12 @@
+/* ثيم galaxy — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="galaxy"] {
+  color-scheme: dark;
+  --bg1:#05030f; --bg2:#140b33; --bg3:#25104d;
+  --orb1:#b052ff; --orb2:#3a6bff; --orb3:#ff68d8;
+  --accent:#b36bff; --accent2:#4d7cff; --accent-ink:#fff;
+  --text:#f2eeff; --text-dim:#a9a0d6;
+  --glass:rgba(255,255,255,.08); --glass-strong:rgba(255,255,255,0.16);
+  --border:rgba(255,255,255,.15);
+  --shadow:rgba(0,0,8,.55);
+  --solid:#140b33; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

@@ -1,0 +1,12 @@
+/* ثيم midnight — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg1:#0c0a22; --bg2:#1a1240; --bg3:#2a1450;
+  --orb1:#ff4f9a; --orb2:#6b5cff; --orb3:#2ec5ff;
+  --accent:#ff5fa2; --accent2:#8a6bff; --accent-ink:#fff;
+  --text:#f4f1ff; --text-dim:#b4aedc;
+  --glass:rgba(255,255,255,.09); --glass-strong:rgba(255,255,255,0.17);
+  --border:rgba(255,255,255,.16);
+  --shadow:rgba(0,0,10,.55);
+  --solid:#1a1240; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

@@ -1,0 +1,12 @@
+/* ثيم pearl — عدّل القيم هنا فقط لتغيير الألوان */
+:root[data-theme="pearl"] {
+  color-scheme: light;
+  --bg1:#f7f3fb; --bg2:#efe8f7; --bg3:#e6eef9;
+  --orb1:#ffb3d1; --orb2:#b9a6ff; --orb3:#a6e1ff;
+  --accent:#e0488a; --accent2:#7a5cf0; --accent-ink:#fff;
+  --text:#2a2340; --text-dim:#6e6585;
+  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,0.63);
+  --border:rgba(255,255,255,.9);
+  --shadow:rgba(80,60,120,.18);
+  --solid:#efe8f7; --good:#34d58b; --bad:#ff5a73; --warn:#ffb84d;
+}

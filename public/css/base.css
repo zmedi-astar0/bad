@@ -1,0 +1,58 @@
+/* ========== LOVE SPACE — الأساس: الخطوط، القياسات، الخلفية، أوضاع الأداء ========== */
+:root {
+  --font: "SF Arabic", "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+  --fs-xs: .78rem; --fs-sm: .88rem; --fs-md: 1rem; --fs-lg: 1.2rem; --fs-xl: 1.6rem; --fs-2xl: 2.4rem; --fs-hero: clamp(2.8rem, 9vw, 6rem);
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --r-sm: 12px; --r-md: 18px; --r-lg: 26px; --r-xl: 34px;
+  --blur: 26px; --ease: cubic-bezier(.22,.8,.24,1); --dur: .35s;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html { font-family: var(--font); font-size: 16px; color: var(--text); background: var(--bg1); -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; line-height: 1.6; overflow-x: hidden; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+img, svg, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+.icon { width: 1.25em; height: 1.25em; flex: none; }
+
+/* خلفية ديناميكية: كتل ضوئية متدرجة خلف كل شيء */
+#bg { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background: radial-gradient(120% 90% at 20% 0%, var(--bg3), transparent 60%), linear-gradient(160deg, var(--bg1), var(--bg2)); transition: background var(--dur); }
+/* صورة الموقع: طبقة خلفية تحت الكتل الضوئية، والثيمات تلوّنها */
+#bg::before { content: ""; position: absolute; inset: 0; background: url("../assets/site-image.jpg") center / cover no-repeat; opacity: var(--site-img-opacity, .55); filter: grayscale(1) contrast(1.05); transition: opacity var(--dur); }
+#bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--bg1) 100%); opacity: .55; pointer-events: none; }
+:root[data-theme="pearl"] { --site-img-opacity: .16; }
+#bg i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; filter: blur(70px); opacity: .5; will-change: transform; }
+#bg i:nth-child(1) { background: var(--orb1); top: -20vmax; inset-inline-start: -15vmax; animation: drift1 26s ease-in-out infinite alternate; }
+#bg i:nth-child(2) { background: var(--orb2); bottom: -25vmax; inset-inline-end: -15vmax; animation: drift2 32s ease-in-out infinite alternate; }
+#bg i:nth-child(3) { background: var(--orb3); top: 30%; inset-inline-start: 35%; width: 35vmax; height: 35vmax; opacity: .3; animation: drift3 38s ease-in-out infinite alternate; }
+:root[data-theme="pearl"] #bg i { opacity: .55; filter: blur(80px); }
+@keyframes drift1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vmax, -12vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-10vmax, 10vmax) scale(1.2); } }
+
+/* ---- أوضاع الأداء ---- */
+:root[data-perf="balanced"] { --blur: 14px; }
+:root[data-perf="balanced"] #bg i { filter: blur(50px); animation-duration: 60s; }
+:root[data-perf="lite"] { --blur: 0px; --dur: .15s; }
+:root[data-perf="lite"] #bg i { animation: none; filter: none; opacity: .22; }
+:root[data-perf="lite"] .glass, :root[data-perf="lite"] .card, :root[data-perf="lite"] .modal, :root[data-perf="lite"] .topbar,
+:root[data-perf="lite"] .bottom-nav, :root[data-perf="lite"] .chat-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--solid) !important; box-shadow: none !important; }
+:root[data-perf="lite"] .hero-heart, :root[data-perf="lite"] .float { animation: none !important; }
+
+/* احترام تقليل الحركة في النظام */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* تبديل الثيم بنعومة */
+:root.theme-switching, :root.theme-switching * { transition: background-color .7s ease, color .7s ease, border-color .7s ease, box-shadow .7s ease, fill .7s ease !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal .8s var(--ease); }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0%)); } to { clip-path: circle(150% at var(--tx, 50%) var(--ty, 0%)); } }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
