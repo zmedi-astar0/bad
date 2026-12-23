@@ -9,7 +9,18 @@ export const THEMES = [
 ];
 const root = document.documentElement;
 const meta = document.querySelector('meta[name="theme-color"]');
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+function readPreference(key) {
+  try { return localStorage.getItem(key); }
+  catch (error) {
+    console.warn('Local storage is unavailable; preferences will not persist.', error);
+    return null;
+  }
+}
+function savePreference(key, value) {
+  try { localStorage.setItem(key, value); }
+  catch (error) { console.warn('Local storage is unavailable; preferences will not persist.', error); }
+}
 
 export function detectPerf() {
   const mem = navigator.deviceMemory || 4;
@@ -21,14 +32,14 @@ export function detectPerf() {
 export function applyPerf(mode) {
   const eff = !mode || mode === 'auto' ? detectPerf() : mode;
   root.dataset.perf = eff;
-  localStorage.setItem('ls_perf', mode || 'auto');
+  savePreference('ls_perf', mode || 'auto');
   return eff;
 }
 export function applyTheme(id, ev) {
   if (!THEMES.some((t) => t.id === id)) id = 'midnight';
   if (root.dataset.theme === id) return;
   const swap = () => { root.dataset.theme = id; meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg1').trim() || '#0c0a22'); };
-  localStorage.setItem('ls_theme', id);
+  savePreference('ls_theme', id);
   if (root.dataset.perf === 'lite' || reduced()) return swap();
   if (document.startViewTransition && root.dataset.perf === 'ultra') {
     root.style.setProperty('--tx', `${ev?.clientX ?? innerWidth / 2}px`);
@@ -41,6 +52,6 @@ export function applyTheme(id, ev) {
   }
 }
 export function initThemeFromStorage() {
-  root.dataset.theme = localStorage.getItem('ls_theme') || 'midnight';
-  applyPerf(localStorage.getItem('ls_perf') || 'auto');
+  root.dataset.theme = readPreference('ls_theme') || 'midnight';
+  applyPerf(readPreference('ls_perf') || 'auto');
 }

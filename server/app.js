@@ -42,7 +42,7 @@ export async function createServer(config, { gameOptions } = {}) {
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(securityHeaders());
+  app.use(securityHeaders(config));
   app.use(cors(config));
   app.use(express.json({ limit: '50kb' }));
   app.use(cookieParser());

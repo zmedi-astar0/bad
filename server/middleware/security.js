@@ -3,17 +3,20 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { AppError } from '../utils/errors.js';
 
-export function securityHeaders() {
+export function securityHeaders(config) {
+  let supabaseOrigin;
+  try { supabaseOrigin = config?.supabase?.url ? new URL(config.supabase.url).origin : null; }
+  catch { supabaseOrigin = null; }
   return helmet({
     contentSecurityPolicy: {
       useDefaults: false,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:', 'blob:'],
-        mediaSrc: ["'self'", 'blob:'],
-        connectSrc: ["'self'", 'ws:', 'wss:'],
+        imgSrc: ["'self'", 'data:', 'blob:', ...(supabaseOrigin ? [supabaseOrigin] : [])],
+        mediaSrc: ["'self'", 'blob:', ...(supabaseOrigin ? [supabaseOrigin] : [])],
+        connectSrc: ["'self'", 'ws:', 'wss:', ...(supabaseOrigin ? [supabaseOrigin] : [])],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
         baseUri: ["'self'"],

@@ -12,6 +12,9 @@ function request(method, url, body, isForm) {
   return pending.get(url);
 }
 async function send(method, url, body, isForm = false) {
+  if (config.isPages && (!config.supabaseUrl || !config.supabaseAnonKey)) {
+    throw new ApiError('إعدادات Supabase غير مهيأة لهذا الموقع', 'configuration', 0);
+  }
   if (config.supabaseUrl) {
     try { return await limit(handle(method, url, body), isForm ? 60000 : 15000); } catch (e) { throw new ApiError(e.message, e.code, e.code === 'unauthorized' ? 401 : 400); }
   }

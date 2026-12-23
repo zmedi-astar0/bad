@@ -90,4 +90,4 @@ async function start() {
     if (user) setTimeout(run(load)); // خارج callback المصادقة لتجنب القفل
   });
 }
-if (config.supabaseUrl) start().catch((e) => console.error('music player', e));
+if (config.supabaseUrl) start().catch((e) => console.warn('music player unavailable.', e));

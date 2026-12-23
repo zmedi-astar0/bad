@@ -7,13 +7,19 @@ SHOTS = os.environ.get('SHOTS', '/tmp/shots')
 data = tempfile.mkdtemp()
 srv = subprocess.Popen(['node', 'server/index.js'], env={**os.environ, 'PORT': PORT, 'DATA_DIR': data, 'DATA_MODE': 'local'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 time.sleep(2)
-errors = []; results = []
+errors = []; http_failures = []; results = []
 def check(name, cond, extra=''):
     results.append((name, bool(cond))); print(('PASS' if cond else 'FAIL'), name, extra, flush=True)
 
 def watch(page, tag):
     page.on('console', lambda m: errors.append(f'[{tag}] {m.text}') if m.type == 'error' else None)
     page.on('pageerror', lambda e: errors.append(f'[{tag}] PAGEERROR {e}'))
+    page.on('response', lambda r: http_failures.append(f'[{tag}] HTTP {r.status} {r.url}') if r.status >= 400 else None)
+
+def dismiss_rules(page):
+    understood = page.get_by_role('button', name='فهمت')
+    if understood.count():
+        understood.click()
 
 def register(page, name):
     page.goto(f'{BASE}/#/register'); page.wait_for_selector('#displayName')
@@ -64,6 +70,7 @@ try:
         A.click('[data-start=rps]'); A.wait_for_url('**/space/play'); 
         B.wait_for_selector('.modal-backdrop', timeout=5000); B.click('[data-y]'); 
         A.wait_for_selector('[data-c=rock]', timeout=6000); B.wait_for_selector('[data-c=rock]', timeout=6000)
+        dismiss_rules(A); dismiss_rules(B)
         for _ in range(3):
             A.click('[data-c=rock]'); B.click('[data-c=scissors]'); A.wait_for_timeout(500)
             if A.locator('.result-card').count(): break
@@ -83,6 +90,7 @@ try:
             B.wait_for_selector('.modal-backdrop', timeout=5000); B.click('[data-y]')
             A.wait_for_selector('#g-stage > *', timeout=8000)
             B.wait_for_selector('#g-stage > *', timeout=8000)
+            dismiss_rules(A); dismiss_rules(B)
             A.wait_for_timeout(500)
             A.screenshot(path=f'{SHOTS}/g-{k}.png')
             check(f'game UI mounts: {k}', A.locator('#g-stage *').count() > 2 and B.locator('#g-stage *').count() > 2)
@@ -93,7 +101,8 @@ try:
         B.goto(f'{BASE}/#/space/cards'); B.wait_for_selector('[data-open]'); B.click('[data-open]'); B.wait_for_selector('.modal .love-card', timeout=4000); check('love card opens', 'أحبك' in B.inner_text('.modal'))
         B.screenshot(path=f'{SHOTS}/10-card-open.png'); B.keyboard.press('Escape')
         A.goto(f'{BASE}/#/space/gifts'); A.wait_for_selector('[data-gift]'); A.click('[data-gift=frame_gold]'); A.click('[data-send]')
-        B.wait_for_selector('.gift-pop', timeout=5000); check('gift received animation', True)
+        B.wait_for_selector('.gift-3d', timeout=5000); check('gift received animation', True)
+        B.click('.gift-3d'); B.click('.gift-3d')
         B.goto(f'{BASE}/#/space/gifts'); B.wait_for_selector('[data-equip=frame_gold]'); B.click('[data-equip=frame_gold]'); B.wait_for_timeout(600)
         check('frame equipped', B.locator('.avatar .frame').count() >= 1)
         A.goto(f'{BASE}/#/profile'); A.wait_for_selector('.profile-cover'); A.screenshot(path=f'{SHOTS}/11-profile.png')
@@ -106,10 +115,33 @@ try:
         A.click('[data-end]'); A.click('[data-ok]'); A.wait_for_url('**/home', timeout=6000); B.wait_for_url('**/home', timeout=6000)
         check('end session returns both home', True)
         B.keyboard.press('Escape'); B.goto(f'{BASE}/#/join'); B.fill('#code', code); B.click('button[type=submit]'); B.wait_for_selector('#err:not(:empty)'); check('ended code unusable', 'انتهت' in B.inner_text('#err'))
+        blocked = b.new_context()
+        C = blocked.new_page(); watch(C, 'blocked-storage')
+        C.add_init_script("""Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('Access denied', 'SecurityError'); } });""")
+        C.goto(BASE); C.wait_for_selector('.brand-word', timeout=8000)
+        check('landing renders when localStorage is blocked', C.locator('.brand-word').count() == 1)
+        blocked.close()
+        offline = b.new_context()
+        D = offline.new_page(); watch(D, 'supabase-offline')
+        D.route('**/js/config.js', lambda route: route.fulfill(
+            content_type='application/javascript',
+            body="export const config = { isPages: true, supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'public-test' };",
+        ))
+        D.route('https://cdn.jsdelivr.net/**', lambda route: route.abort())
+        D.goto(BASE); D.wait_for_selector('.brand-word', timeout=8000)
+        check('landing renders when Supabase SDK cannot load', D.locator('.brand-word').count() == 1)
+        offline.close()
         b.close()
 finally:
     srv.terminate()
-bad = [e for e in errors if 'Failed to load resource' not in e or '401' not in e]
-print('\nconsole errors:', len(bad)); [print(' ', e[:220]) for e in bad[:15]]
+bad = [e for e in errors if 'Failed to load resource' not in e]
+expected_http = lambda failure: (
+    'HTTP 401 ' in failure and '/api/auth/me' in failure
+    or 'HTTP 400 ' in failure and '/api/sessions/join' in failure
+    or 'HTTP 404 ' in failure and '/api/sessions/join' in failure
+)
+unexpected_http = [failure for failure in http_failures if not expected_http(failure)]
+print('\nunexpected console errors:', len(bad)); [print(' ', e[:220]) for e in bad[:15]]
+print('unexpected HTTP failures:', len(unexpected_http)); [print(' ', e) for e in unexpected_http]
 fails = [n for n, ok in results if not ok]
-print(f'\n{len(results)-len(fails)}/{len(results)} passed'); sys.exit(1 if fails or bad else 0)
+print(f'\n{len(results)-len(fails)}/{len(results)} passed'); sys.exit(1 if fails or bad or unexpected_http else 0)
