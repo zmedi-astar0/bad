@@ -1,12 +1,16 @@
 name: Deploy to GitHub Pages
 on: { push: { branches: [main] }, workflow_dispatch: {} }
 permissions: { contents: read, pages: write, id-token: write }
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - name: Prepare GitHub Pages artifact
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -25,6 +29,7 @@ jobs:
           };
           writeFileSync('_site/js/config.js', `export const config = ${JSON.stringify(config)};\n`);
           NODE
+          npm run check:pages -- --root _site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
       - uses: actions/deploy-pages@v4

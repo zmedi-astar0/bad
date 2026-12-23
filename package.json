@@ -9,6 +9,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "check:pages": "node scripts/check-pages-assets.js",
     "zip": "node scripts/make-zip.js",
     "seed:demo": "node scripts/seed-demo.js",
     "test:e2e": "python3 tests/e2e/run.py"

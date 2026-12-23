@@ -9,6 +9,24 @@ import { toast, modal, html } from './lib/dom.js';
 import { go } from './router.js';
 import { giftPop, beep } from './fx.js';
 
+let socketClientLoading;
+function loadSocketClient() {
+  if (window.io) return Promise.resolve();
+  if (!socketClientLoading) {
+    socketClientLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = new URL('socket.io/socket.io.js', document.baseURI).href;
+      script.onload = () => window.io ? resolve() : reject(new Error('تعذّر تحميل مكتبة الاتصال في الوقت الحقيقي'));
+      script.onerror = () => reject(new Error('تعذّر تحميل مكتبة الاتصال في الوقت الحقيقي'));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      socketClientLoading = null;
+      throw error;
+    });
+  }
+  return socketClientLoading;
+}
+
 export function emitAck(event, payload = {}) {
   if (config.supabaseUrl) return chatEmit(event, payload);
   return new Promise((resolve, reject) => {
@@ -28,10 +46,12 @@ export async function refreshSession() {
   return session;
 }
 
-export function connectSocket() {
+export async function connectSocket() {
   if (S.socket) return;
   if (config.supabaseUrl) return watchSessions();
-  const s = io({ transports: ['websocket', 'polling'] });
+  if (config.isPages) return;
+  await loadSocketClient();
+  const s = window.io({ transports: ['websocket', 'polling'] });
   S.socket = s;
   s.on('connect', () => { S.online = true; bus.emit('socket:connect'); });
   s.on('disconnect', () => { S.online = false; bus.emit('socket:disconnect'); });

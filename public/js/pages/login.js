@@ -17,6 +17,6 @@ export function mount(el) {
     </form>`, html`ليس لديك حساب؟ <a class="grad-text" href="#/register"><b>${t('إنشاء حساب')}</b></a>`).s;
   bindForm(el, async (d) => {
     const b = await api.post('/api/auth/login', d);
-    setBootstrap(b); connectSocket(); go('/home');
+    setBootstrap(b); await connectSocket(); go('/home');
   });
 }

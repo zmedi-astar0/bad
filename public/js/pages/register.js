@@ -24,6 +24,6 @@ export function mount(el) {
   });
   bindForm(el, async (d) => {
     const b = await api.post('/api/auth/register', d);
-    setBootstrap(b); connectSocket(); go('/home');
+    setBootstrap(b); await connectSocket(); go('/home');
   });
 }
